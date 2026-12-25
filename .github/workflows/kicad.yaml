@@ -1,0 +1,90 @@
+---
+name: KiCad
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Module Based Design contains only empty KiCad templates.
+env:
+  PROJECT: STM32/STM32F103C8T6/Server Rack Controller/Component Based Design/Server Rack LED Controller
+
+jobs:
+  schematic:
+    name: Schematic (component)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Export schematic
+        uses: actions-for-kicad/kicad-actions@v2-k10.0.9
+        with:
+          project_file_name: ${{ env.PROJECT }}.kicad_pro
+          schematic_file_name: ${{ env.PROJECT }}.kicad_sch
+          schematic_output_pdf: true
+          schematic_output_svg: true
+          schematic_output_bom: true
+          schematic_output_netlist: true
+      - name: Check electrical rules
+        if: always()
+        uses: actions-for-kicad/kicad-actions@v2-k10.0.9
+        with:
+          project_file_name: ${{ env.PROJECT }}.kicad_pro
+          schematic_file_name: ${{ env.PROJECT }}.kicad_sch
+          run_erc: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: component-erc-report
+          path: erc.rpt
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: component-schematic
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            schematic.pdf
+            schematics/*.svg
+            bom.csv
+            netlist.net
+
+  pcb:
+    name: PCB (component)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Export Gerbers and drill files
+        uses: actions-for-kicad/kicad-actions@v2-k10.0.9
+        with:
+          project_file_name: ${{ env.PROJECT }}.kicad_pro
+          pcb_file_name: ${{ env.PROJECT }}.kicad_pcb
+          pcb_output_gerbers_and_drill: true
+          pcb_output_layers: F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts
+      - name: Check design rules
+        if: always()
+        uses: actions-for-kicad/kicad-actions@v2-k10.0.9
+        with:
+          project_file_name: ${{ env.PROJECT }}.kicad_pro
+          pcb_file_name: ${{ env.PROJECT }}.kicad_pcb
+          run_drc: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: component-drc-report
+          path: drc.rpt
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: component-gerbers-and-drill-review-only
+          path: gerbers/
+          retention-days: 7
+          if-no-files-found: error
