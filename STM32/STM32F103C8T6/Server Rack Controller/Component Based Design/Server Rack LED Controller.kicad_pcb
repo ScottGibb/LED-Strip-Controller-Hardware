@@ -1893,7 +1893,7 @@
     (fp_line (start -0.8 -1.05) (end -0.4 -1.45) (layer "F.Fab") (width 0.1) (tstamp 9ae10836-ade4-49d9-a33a-850ff4dc91bb))
     (fp_line (start -0.4 -1.45) (end 0.8 -1.45) (layer "F.Fab") (width 0.1) (tstamp a078c07a-0e76-409a-963e-526c44a52917))
     (pad "1" smd roundrect (at -1.1375 -0.95 90) (size 1.325 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25)
-      (net 97 "GND") (pintype "output") (tstamp 1bf3d9d6-624f-4482-b650-9c561f41e9f5))
+      (net 2 "CURR_SENSE") (pintype "output") (tstamp 1bf3d9d6-624f-4482-b650-9c561f41e9f5))
     (pad "2" smd roundrect (at -1.1375 0 90) (size 1.325 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25)
       (net 97 "GND") (pinfunction "GND") (pintype "power_in") (tstamp afb9213f-66d5-46a3-913f-6956b73e2436))
     (pad "3" smd roundrect (at -1.1375 0.95 90) (size 1.325 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25)
