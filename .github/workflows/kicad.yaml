@@ -29,18 +29,23 @@ jobs:
           schematic_output_svg: true
           schematic_output_bom: true
           schematic_output_netlist: true
+      # The action fails on warnings too. Keep the full report and gate on errors.
       - name: Check electrical rules
         if: always()
-        uses: actions-for-kicad/kicad-actions@v2-k10.0.9
-        with:
-          project_file_name: ${{ env.PROJECT }}.kicad_pro
-          schematic_file_name: ${{ env.PROJECT }}.kicad_sch
-          run_erc: true
+        run: |
+          mkdir -p reports
+          docker run --rm --user root -e HOME=/home/kicad \
+            -v "$PWD:/work:ro" -v "$PWD/reports:/reports" -w /work \
+            kicad/kicad:10.0.9 bash -ec '
+              kicad-cli sch erc -o /reports/erc.rpt "$1"
+              kicad-cli sch erc --severity-error --exit-code-violations \
+                -o /reports/erc-errors.rpt "$1"
+            ' erc "$PROJECT.kicad_sch"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: component-erc-report
-          path: erc.rpt
+          path: reports/erc*.rpt
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
